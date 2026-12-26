@@ -1,0 +1,36 @@
+# docker compose up -d --build        (first: cp .env.example .env, then fill it in)
+name: doorbell-homekit
+
+services:
+  doorbell-homekit:
+    build: .
+    image: doorbell-homekit:local
+    container_name: doorbell-homekit
+    # Apple Home finds the app by mDNS, which doesn't get through Docker's own network. That's why there are no "ports" here.
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 10s
+    environment:
+      TZ: ${TZ:-UTC}
+      WEB_PORT: ${WEB_PORT:-8480}
+      WEB_HOST: ${WEB_HOST:-}
+      WEB_PASSWORD: ${WEB_PASSWORD:?Set WEB_PASSWORD in .env}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      HAP_PORT: ${HAP_PORT:-47180}
+      UNIFI_HOST: ${UNIFI_HOST:-}
+      UNIFI_API_KEY: ${UNIFI_API_KEY:-}
+      UNIFI_CERT_SHA256: ${UNIFI_CERT_SHA256:-}
+    volumes:
+      - config:/config
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  config:

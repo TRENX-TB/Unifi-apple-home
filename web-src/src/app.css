@@ -1,0 +1,64 @@
+/* ============================== DOORBELL HOMEKIT: only what the kit doesn't have ============================== */
+#notice { margin-bottom: var(--gap); padding-top: 20px; }
+.hero > .tile-lg { margin-top: 0; }
+.hero .chip.mt-3 { margin-top: 16px; }
+
+/* the picture has the camera's own shape, tall or wide: --ratio is its width over its height. Its corners are cut in the canvas itself, so the glass over it shows them too */
+.shot-box { position: relative; aspect-ratio: var(--ratio, .75); background: var(--fill); border-radius: var(--r) var(--r) 0 0; }
+.shot-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.shot-none { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 24px; text-align: center; font-size: 15px; line-height: 20px; color: var(--label2); }
+.shot-none [data-icon] { width: 34px; height: 34px; color: var(--label3); }
+.shot-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--pad) 14px var(--x); }
+.shot-bar .chip { min-width: 92px; justify-content: center; }
+.shot-cols > * + * { margin-top: var(--sec); }
+@media (min-width: 740px) {
+  .shot-cols { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; } .shot-cols > * + * { margin-top: 0; }
+  .shot-card { width: min(56vw, 640px, calc((100svh - 236px) * var(--ratio, .75))); min-width: 300px; }                                     /* all of a tall picture fits on the screen */
+}
+
+/* a wide picture has room above its lists on an upright iPad, and beside them on a wide screen */
+@media (min-width: 740px) and (max-width: 1023px) { #screen-cam .shot-cols { display: block; } #look-card { width: auto; max-width: calc((100svh - 330px) * var(--ratio, 1.78)); margin: 0 auto; } #screen-cam .shot-cols > * + * { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; } #screen-cam .stack-lg > * + * { margin-top: 0; } }
+@media (min-width: 1024px) { #look-card { width: min(60vw, 720px, calc((100svh - 236px) * var(--ratio, 1.78))); } }
+
+/* the other cameras: a still picture of each. Tapping one opens it live */
+.cam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: var(--gap); }
+#cams-notice { margin-bottom: var(--gap); padding-top: 20px; }
+.cam { display: block; width: 100%; min-width: 0; text-align: left; overflow: hidden; transition: transform .45s var(--spring); }
+.cam:active { transform: scale(.97); transition-duration: .08s; }
+.cam .shot-box { display: block; aspect-ratio: 16 / 9; }
+.cam .row-text { flex: 1 1 auto; }
+.cam .shot-none { font-size: var(--fs2); line-height: var(--lh2); }
+@media (min-width: 740px) { .cam-grid { gap: 24px; } #cams-notice { margin-bottom: 24px; } }
+#ck-hint { white-space: pre-line; }
+
+#rs-erase:disabled { opacity: .5; }
+#toast-text { overflow: hidden; text-overflow: ellipsis; }
+
+/* a state that needs looking at but isn't being worked on: orange, without the blinking */
+.dot.warn { background: rgb(var(--ios-orange)); }
+.row-lead.grow { min-width: 0; }
+.row > .row-lead { flex: 1 1 auto; }
+.row-text { flex: 0 1 auto; }
+.row .row-value.small { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
+#recent-list .truncate { white-space: normal; }                                      /* what went wrong is worth a second line */
+.log .t { white-space: nowrap; }
+.log .l + .l { margin-top: 2px; }
+.log .WARN { color: rgb(var(--ios-orange)); }
+.log pre { margin: 0; font: inherit; white-space: pre-wrap; }
+
+.qr { width: min(220px, 60vw); aspect-ratio: 1; padding: 14px; border-radius: 20px; background: #fff; margin-top: 4px; }   /* white in every theme: cameras need the contrast */
+.qr svg { display: block; width: 100%; height: 100%; }
+.pair-code { margin: 14px 0 4px; font-size: 28px; line-height: 34px; font-weight: 700; user-select: text; -webkit-user-select: text; }
+
+/* ============================== Colourful ============================== */
+/* Only the page is coloured: blue when all is well, red when something needs you. The glass takes its colour from what's behind it. */
+html.colourful.dark { --bg: #0a3a8f; --cell: #38383c; }
+html.colourful:not(.dark) { --bg: #2f7cf6; }
+html.colourful.mood-alert.dark { --bg: #7d1a12; }
+html.colourful.mood-alert:not(.dark) { --bg: #f04a2e; }
+html.colourful body { transition: background-color .35s ease; }
+html.colourful :is(.large-title, .section-label, .section-label button, .section-foot) { color: #fff; }
+html.colourful .section-label { opacity: .9; } html.colourful .section-foot { opacity: .85; }
+/* grey controls that sit straight on the colour would sink into it */
+html.colourful #log-part > .flex .chip:not(.is-active) { background: var(--cell); }
+html.colourful #log-seg { background: var(--cell); } html.colourful:not(.dark) #log-seg .seg-thumb { background: var(--bg); } html.colourful:not(.dark) #log-seg button[aria-pressed="true"] { color: #fff; }

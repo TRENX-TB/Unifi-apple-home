@@ -1,0 +1,17 @@
+{
+  "name": "doorbell-homekit",
+  "version": "2.3.1",
+  "description": "Shows your UniFi Protect doorbell and your other UniFi cameras on Apple TV, iPhone and iPad through Apple Home, with a web page for the pictures and for finding faults",
+  "private": true,
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": { "start": "node server/index.js", "check": "for f in server/*.js test/*.js; do node --check \"$f\" || exit 1; done", "test": "node --test test/*.test.js" },
+  "engines": { "node": "^22.20.0 || ^24" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/TRENX-TB/Unifi-apple-home.git" },
+  "dependencies": {
+    "@homebridge/hap-nodejs": "2.4.0",
+    "qrcode-generator": "2.0.4",
+    "ws": "8.23.4"
+  }
+}

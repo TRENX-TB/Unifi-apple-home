@@ -1,0 +1,28 @@
+name: Something doesn't work
+description: Please don't report security holes here. SECURITY.md says how.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations: { required: true }
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup
+      description: Version of this app, UniFi Protect version, camera models, server (Unraid, Compose, …), Apple devices
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Web page → Debug → Copy Report. Keys, setup codes and stream links are left out, but camera names and addresses in your network are in it. Read it before you post it.
+      render: text
+  - type: checkboxes
+    id: read
+    attributes:
+      label: Before you send this
+      options:
+        - label: I've read the report and there's nothing in it that shouldn't be public
+          required: true

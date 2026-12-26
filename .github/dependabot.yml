@@ -1,0 +1,22 @@
+# Weekly pull requests for everything this project depends on. New releases wait a few days first, so a hijacked one has
+# time to be noticed; security fixes don't wait. ffmpeg isn't covered: README.md, "Updating", says how to change it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 5 }
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker              # the base image in the Dockerfile
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    ignore:
+      # Node's even versions are the ones with long-term support, and the ffmpeg package is made for this Debian version. Both are changed by hand.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 5 }
+    groups:
+      actions: { patterns: ["*"] }

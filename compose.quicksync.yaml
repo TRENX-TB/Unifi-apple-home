@@ -1,0 +1,8 @@
+# Intel Quick Sync, for servers that have /dev/dri:
+#   docker compose -f compose.yaml -f compose.quicksync.yaml up -d --build
+services:
+  doorbell-homekit:
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - ${RENDER_GID:?Set RENDER_GID in .env. This shows it - stat -c %g /dev/dri/renderD128}

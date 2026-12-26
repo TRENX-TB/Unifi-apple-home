@@ -1,0 +1,27 @@
+# settings and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# the app's own data: API key, setup codes, HomeKit pairings
+/config/
+/config.before-restore-*/
+/data/
+/backups/
+*.tgz
+doorbell-homekit-report*.txt
+# made while working
+node_modules/
+/preview.html
+/coverage/
+*.log
+*.tmp
+*.zip
+__pycache__/
+# editors and systems
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

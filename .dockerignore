@@ -1,0 +1,10 @@
+# only what the image needs gets in
+*
+!package.json
+!package-lock.json
+!LICENSE
+!THIRD_PARTY.md
+!docker/entrypoint.sh
+!public
+!server
+**/.DS_Store

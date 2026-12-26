@@ -1,0 +1,96 @@
+# Runs on every push to main and every pull request. Actions are pinned to exact commits (a version tag can be moved); Dependabot keeps them up to date.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 1"        # weekly, so that new security holes in old parts are noticed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Shell scripts
+        run: shellcheck docker/entrypoint.sh unraid/app.sh
+      - name: The built page is up to date
+        run: python3 web-src/build.py && git diff --exit-code --stat -- public/index.html
+      - name: Compose file
+        run: |
+          WEB_PASSWORD=x docker compose config --quiet
+          WEB_PASSWORD=x RENDER_GID=1 docker compose -f compose.yaml -f compose.quicksync.yaml config --quiet
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: doorbell-homekit:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: It starts, answers, and isn't root
+        run: |
+          docker run -d --name app --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8480:8480 doorbell-homekit:ci
+          for _ in $(seq 30); do curl -fs http://127.0.0.1:8480/healthz && break; sleep 1; done
+          curl -fs http://127.0.0.1:8480/healthz >/dev/null || { docker logs app; exit 1; }
+          test "$(docker exec app id -u)" != 0
+          docker exec app /usr/lib/jellyfin-ffmpeg/ffmpeg -hide_banner -encoders | grep libfdk_aac
+          test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:8480/)" = "302 http://127.0.0.1:8480/setup"
+      - name: It answers on an address of its own, as on Unraid's br0
+        run: |
+          docker network create --subnet 172.30.9.0/24 own
+          docker run -d --name br0 --network own --ip 172.30.9.6 -e WEB_PORT=8123 doorbell-homekit:ci
+          curl -sf --retry 20 --retry-connrefused --retry-delay 1 http://172.30.9.6:8123/healthz
+          docker logs br0
+      - name: Known security holes in the image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: doorbell-homekit:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  new-dependencies:
+    # stops a pull request that brings in a package with a known vulnerability (free on public repositories only)
+    if: ${{ github.event_name == 'pull_request' && !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
