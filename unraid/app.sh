@@ -32,7 +32,7 @@ backup() {
 
 restore() {
   local f=${1:-} c; [ -n "$f" ] || for c in "$ROOT"/backups/config-*.tgz; do f=$c; done          # the date is in the name, so the last one is the newest
-  [ -n "$f" ] && [ -f "$f" ] || die "No copy found in $ROOT/backups"
+  [ -f "$f" ] || die "No copy found in $ROOT/backups"
   tar -tzf "$f" >/dev/null || die "That file is damaged: $f"
   have && docker stop -t 10 "$NAME" >/dev/null
   [ -d "$ROOT/config" ] && mv "$ROOT/config" "$ROOT/config.before-restore-$(date +%Y%m%d-%H%M%S)"
