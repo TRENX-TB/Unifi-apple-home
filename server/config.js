@@ -44,11 +44,13 @@ export function identity() {
 
 function merge(base, over) {
   for (const [k, v] of Object.entries(over || {})) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;                 // not settings, but ways to change every object in the program
     if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object') merge(base[k], v); else base[k] = v;
   }
   return base;
 }
 
+export { merge };
 export class Config {
   constructor() {
     fs.mkdirSync(DATA, { recursive: true });

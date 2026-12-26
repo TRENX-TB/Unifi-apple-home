@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.2
+
+- Tidied what GitHub's code scanning pointed out: how the password is compared, how saved settings are read, and which messages the page listens to.
+
 ## 2.3.1
 
 - Software Update and the GitHub link lead to the project's own repository, Unifi-apple-home.

@@ -30,6 +30,7 @@ test('the password: right, wrong, by cookie, and too often wrong', () => {
   const basic = (p) => ({ authorization: `Basic ${Buffer.from(`me:${p}`).toString('base64')}` });
   assert.equal(new Door('').check({}, 'a').is, 'in');
   const d = new Door('pass:wörd');
+  for (const near of ['', 'pass:wör', 'pass:wörd ', 'pass:wörd\0', 'Pass:wörd']) assert.equal(new Door('pass:wörd').check(basic(near), 'n').is, 'no', JSON.stringify(near));
   assert.equal(d.check({}, 'a').is, 'no');
   assert.deepEqual(d.check(basic('pass:wörd'), 'a'), { is: 'in', fresh: true });
   const cookie = d.cookie({}).split(';')[0];
@@ -45,7 +46,7 @@ test('the password: right, wrong, by cookie, and too often wrong', () => {
 test('every script and every inline tap on the page is in its policy', () => {
   const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), csp = pagePolicy(html)('tower:8480');
   const has = (s) => csp.includes(crypto.createHash('sha256').update(s).digest('base64'));
-  for (const [, s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.ok(has(s));
+  const scripts = html.split('<script>').slice(1).map((s) => s.split('</script>')[0]); assert.ok(scripts.length >= 2); for (const s of scripts) assert.ok(has(s));
   for (const k of ['green', 'graphite', 'teal']) assert.ok(has(`setAccent('${k}')`), k);
   assert.ok(has("setPerf('high')")); assert.ok(!has('alert(1)')); assert.ok(!/script-src[^;]*'unsafe-inline'/.test(csp));
   assert.equal(/<script\s+src|<link[^>]+href="https?:/.test(html), false, 'nothing is loaded from elsewhere');

@@ -19,11 +19,11 @@ let NET = {
   text: async (p) => { const r = await fetch(p); if (!r.ok) throw new Error('The report could not be made'); return r.text(); },
   picture: async (cam = '', soon = false) => { const r = await fetch(`/api/snapshot.jpg?cam=${encodeURIComponent(cam)}${soon ? '&soon' : ''}&t=${Date.now()}`); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'No picture'); return { blob: await r.blob(), at: Number(r.headers.get('X-Taken')) }; },
   open(on) {
-    let ws, wait = 500, t;
+    let ws, wait = 500, t; const hear = new Map(['state', 'event', 'log', 'raw', 'live'].map((k) => [k, on[k]]));
     const dial = () => {
       ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`); ws.binaryType = 'blob';
       ws.onopen = () => { wait = 500; on.up(); };
-      ws.onmessage = (e) => { if (typeof e.data !== 'string') on.frame(e.data); else { const m = JSON.parse(e.data); on[m.t]?.(m.d); } };
+      ws.onmessage = (e) => { if (typeof e.data !== 'string') on.frame(e.data); else { const m = JSON.parse(e.data), fn = hear.get(m.t); if (typeof fn === 'function') fn.call(on, m.d); } };
       ws.onclose = () => { on.down(); clearTimeout(t); t = setTimeout(dial, wait); wait = Math.min(8000, wait * 1.7); };
     };
     dial();

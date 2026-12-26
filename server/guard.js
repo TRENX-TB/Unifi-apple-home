@@ -35,7 +35,8 @@ export class Limit {
   wait(who) { return Math.max(1, Math.ceil(((this.seen.get(who)?.until || 0) - Date.now()) / 1000)); }
 }
 
-const same = (a, b) => { const h = (s) => crypto.createHash('sha256').update(String(s)).digest(); return crypto.timingSafeEqual(h(a), h(b)); };
+/* Equal? Takes as long for a nearly right one as for a wrong one, so the time says nothing about how close a guess was. */
+const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b), n = Math.max(x.length, y.length); return crypto.timingSafeEqual(Buffer.concat([x], n), Buffer.concat([y], n)) && x.length === y.length; };
 /** The optional password, asked for by the browser itself. A cookie then stands for it, because not every browser sends the password along with a WebSocket. */
 export class Door {
   token = crypto.randomBytes(32).toString('base64url'); wrong = new Limit(10, 15 * 60000);
@@ -54,7 +55,7 @@ export class Door {
 /** What the page may load and run: only itself. Its scripts and the kit's onclick="…" are allowed by their fingerprints, so nothing that's slipped in could run. */
 export function pagePolicy(html) {
   const sum = (s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`;
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]), accents = new Set([...html.matchAll(/\[data-accent="?(\w+)/g)].map((m) => m[1]));
+  const scripts = html.split('<script>').slice(1).map((s) => s.slice(0, s.indexOf('</script>'))), accents = new Set([...html.matchAll(/\[data-accent="?(\w+)/g)].map((m) => m[1]));
   const taps = [...html.matchAll(/\bon(?:click|input)="([^"]+)"/g)].flatMap(([, s]) => (s.includes('${k}') ? [...accents].map((k) => s.replace('${k}', k)) : [s]));
   const own = [...new Set([...scripts, ...taps])].map(sum).join(' ');
   return (host) => `default-src 'none'; script-src 'unsafe-hashes' ${own}; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' ws://${host} wss://${host}; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'`;

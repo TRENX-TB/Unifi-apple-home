@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'dh-')); process.env.UNIFI_API_KEY = '';
-const { Config, identity } = await import('../server/config.js');
+const { Config, identity, merge } = await import('../server/config.js');
 const { addSecret, clean } = await import('../server/log.js');
 const { parseHost } = await import('../server/protect.js');
 const { links } = await import('../server/ffmpeg.js');
@@ -27,6 +27,11 @@ test('settings: a damaged file is set aside, one that cannot be read stops the a
   fs.writeFileSync(FILE, '{ half'); const c = new Config(); assert.match(c.problem, /set aside/); assert.notEqual(c.v.homekit.pin, pin);
   fs.rmSync(FILE); fs.mkdirSync(FILE); assert.throws(() => new Config(), /EISDIR/); fs.rmdirSync(FILE);
   fs.writeFileSync(FILE, good); assert.equal(new Config().v.homekit.pin, pin);
+});
+
+test('settings: a file can’t change the program’s own objects', () => {
+  const v = merge({ a: { x: 1 } }, JSON.parse('{"__proto__":{"bad":1},"constructor":{"prototype":{"bad":1}},"a":{"__proto__":{"bad":1},"x":2}}'));
+  assert.equal({}.bad, undefined); assert.equal(v.a.x, 2); assert.equal(v.a.bad, undefined);
 });
 
 test('an identity Apple accepts', () => { for (let i = 0; i < 200; i++) { const d = identity(); assert.match(d.pin, /^\d{3}-\d{2}-\d{3}$/); assert.match(d.mac, /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/); assert.equal(parseInt(d.mac, 16) & 1, 0); } });
