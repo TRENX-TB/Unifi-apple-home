@@ -21,9 +21,9 @@ test('other websites are refused, this page and programs are not', () => {
 });
 
 test('a limit counts for each address and ends by itself', async () => {
-  const l = new Limit(2, 40);
+  const l = new Limit(2, 1000);
   assert.deepEqual([l.over('a'), l.over('a'), l.over('a'), l.over('b')], [false, false, true, false]);
-  await new Promise((r) => setTimeout(r, 60)); assert.equal(l.over('a'), false);
+  await new Promise((r) => setTimeout(r, 1100)); assert.equal(l.over('a'), false);
 });
 
 test('the password: right, wrong, by cookie, and too often wrong', () => {

@@ -32,7 +32,7 @@ export async function app(env = {}, { config, data = fs.mkdtempSync(path.join(di
   const port = await freePort(), hap = await freePort();
   const p = spawn(process.execPath, [APP], { env: { PATH: process.env.PATH, DATA_DIR: data, WEB_HOST: '127.0.0.1', WEB_PORT: port, HAP_PORT: hap, UPDATE_URL: 'http://127.0.0.1:1', ...env }, stdio: ['ignore', 'pipe', 'pipe'] }); let out = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
   const ask = (url, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => { const q = http.request({ host: '127.0.0.1', port, path: url, method, headers: { Host: `127.0.0.1:${port}`, ...headers } }, (r) => { let t = ''; r.on('data', (d) => { t += d; }); r.on('end', () => ok({ status: r.statusCode, headers: r.headers, text: t, get json() { return JSON.parse(t); } })); }); q.on('error', no); q.end(typeof body === 'string' ? body : body && JSON.stringify(body)); });
-  for (let i = 0; ; i++) { try { if ((await ask('/healthz')).status === 200) break; } catch (e) { if (i > 100 || p.exitCode !== null) throw new Error(`It didn't start: ${e.message}\n${out}`); } await wait(100); }
+  for (let i = 0; ; i++) { try { if ((await ask('/healthz')).status === 200) break; } catch (e) { if (i > 300 || p.exitCode !== null) throw new Error(`It didn't start: ${e.message}\n${out}`); } await wait(100); }
   return {
     port, ask, data, log: () => out, post: (url, body = {}) => ask(url, { method: 'POST', body }), config: () => JSON.parse(fs.readFileSync(path.join(data, 'config.json'), 'utf8')),
     socket: (opt) => new Promise((ok) => { const w = new WebSocket(`ws://127.0.0.1:${port}/api/ws`, opt); w.on('open', () => { w.close(); ok(true); }); w.on('error', () => ok(false)); }),

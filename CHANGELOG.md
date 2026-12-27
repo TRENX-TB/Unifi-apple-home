@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.3
+
+- Ready for Unraid's Apps: a template, and a finished image at `ghcr.io/trenx-tb/doorbell-homekit`. The app itself is the same as 2.3.2.
+
 ## 2.3.2
 
 - Tidied what GitHub's code scanning pointed out: how the password is compared, how saved settings are read, and which messages the page listens to.

@@ -109,3 +109,9 @@ SOFTWARE.
 
 Their full licence texts are in the image, under `/app/node_modules/*/LICENSE` and `/usr/share/doc/jellyfin-ffmpeg7`.
 Not made or approved by Apple or Ubiquiti. HomeKit and UniFi are their trademarks.
+
+## ffmpeg, in the Docker image only
+
+The image contains Jellyfin's ffmpeg package, unchanged. It's a separate program under the GNU General Public License, version 3; its licence texts are
+in the image under `/usr/share/doc/jellyfin-ffmpeg7`. The complete source code of exactly this version, with its build scripts, is at
+https://github.com/jellyfin/jellyfin-ffmpeg/releases, under the version named in the `Dockerfile`.

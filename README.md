@@ -121,7 +121,10 @@ docker run -d --name doorbell-homekit --network host --restart unless-stopped --
 
 ### Unraid
 
-In the Unraid terminal:
+**From Apps**, once it's listed there: search for *doorbell-homekit* and install it. Set a password, and if your server has `/dev/dri`, enter that
+under Intel Graphics. Updates then come through the Docker tab like any other container's.
+
+**Or build it yourself**, in the Unraid terminal:
 
 ```bash
 mkdir -p /mnt/user/appdata/doorbell-homekit/app
@@ -313,6 +316,7 @@ web-src/                the page's source and its build script; public/index.htm
 test/                   npm test
 docker/                 what the container runs first
 unraid/                 the script for Unraid
+templates/, ca_profile.xml   for Unraid's Apps
 Dockerfile, compose.yaml, compose.quicksync.yaml, .env.example
 ```
 
@@ -329,8 +333,8 @@ Dockerfile, compose.yaml, compose.quicksync.yaml, .env.example
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | the setup code to scan | MIT |
 
 **In the image:** [Node.js](https://github.com/nodejs/docker-node) on [Debian](https://www.debian.org), and
-[Jellyfin's ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg) (GPL-3.0), which is downloaded while the image is built. This project doesn't
-offer finished images; if you do, look at the licences of ffmpeg and its codecs first.
+[Jellyfin's ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg) (GPL-3.0), which is included unchanged: its source is on that page, under the version
+named in the `Dockerfile`. The finished image is `ghcr.io/trenx-tb/doorbell-homekit` (x86-64).
 
 **Projects it builds on**
 

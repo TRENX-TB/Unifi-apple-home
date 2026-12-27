@@ -1,0 +1,78 @@
+# Publishes the image that Unraid's Apps installs: ghcr.io/<owner>/doorbell-homekit, tagged with the version and "latest".
+# It runs when something reaches main, but does nothing if this version has been published already. So a release is a raised version in package.json.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Which version, and is it out already?
+        id: v
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/doorbell-homekit"
+          version="$(node -p 'require("./package.json").version')"
+          if docker manifest inspect "$image:$version" >/dev/null 2>&1; then new=false; else new=true; fi
+          echo "$image:$version is new: $new"
+          { echo "image=$image"; echo "version=$version"; echo "new=$new"; } >> "$GITHUB_OUTPUT"
+      - name: Build
+        if: steps.v.outputs.new == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          pull: true
+          no-cache: true
+          tags: |
+            ${{ steps.v.outputs.image }}:${{ steps.v.outputs.version }}
+            ${{ steps.v.outputs.image }}:latest
+          labels: |
+            org.opencontainers.image.version=${{ steps.v.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: Start it the way Unraid does
+        if: steps.v.outputs.new == 'true'
+        env:
+          IMAGE: ${{ steps.v.outputs.image }}:${{ steps.v.outputs.version }}
+        run: |
+          mkdir config
+          docker run -d --name app --user=0 --read-only --tmpfs=/tmp --security-opt=no-new-privileges:true -e PUID=99 -e PGID=100 -v "$PWD/config:/config" -p 127.0.0.1:8480:8480 "$IMAGE"
+          curl -sf --retry 30 --retry-all-errors --retry-delay 1 http://127.0.0.1:8480/healthz || { docker logs app; exit 1; }
+          test "$(sudo stat -c %u:%g config/config.json)" = 99:100
+      - name: Known security holes in the image
+        if: steps.v.outputs.new == 'true'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.v.outputs.image }}:${{ steps.v.outputs.version }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Publish
+        if: steps.v.outputs.new == 'true'
+        env:
+          IMAGE: ${{ steps.v.outputs.image }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: docker push "$IMAGE:$VERSION" && docker push "$IMAGE:latest"
