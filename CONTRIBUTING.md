@@ -45,6 +45,6 @@ CI runs the same, builds the image, starts it without root and scans it with Tri
 - HomeKit stays on IPv4, and video in the classic (pre-iOS 27) form, so older Apple devices work too.
 - New packages only if there's really no other way. There are three.
 
-For a release, raise `version` in `package.json` and `package-lock.json` and add a `## 1.2.3` entry to `CHANGELOG.md`: that's what the update checker reads.
+For a release, raise `version` in `package.json` and `package-lock.json` and add a `## 1.2.3` entry to `CHANGELOG.md`: that's what the update checker reads, and once it's on `main`, the image is published by itself.
 
 By contributing you agree that your work is published under the [MIT License](LICENSE).

@@ -39,6 +39,8 @@ jobs:
         run: shellcheck docker/entrypoint.sh unraid/app.sh
       - name: The built page is up to date
         run: python3 web-src/build.py && git diff --exit-code --stat -- public/index.html
+      - name: Unraid template and profile
+        run: python3 unraid/check-templates.py
       - name: Compose file
         run: |
           WEB_PASSWORD=x docker compose config --quiet

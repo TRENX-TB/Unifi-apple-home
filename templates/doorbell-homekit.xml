@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>doorbell-homekit</Name>
+  <Repository>ghcr.io/trenx-tb/doorbell-homekit:latest</Repository>
+  <Registry>https://github.com/TRENX-TB/Unifi-apple-home/pkgs/container/doorbell-homekit</Registry>
+  <Network>host</Network>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/TRENX-TB/Unifi-apple-home/issues</Support>
+  <Project>https://github.com/TRENX-TB/Unifi-apple-home</Project>
+  <ReadMe>https://raw.githubusercontent.com/TRENX-TB/Unifi-apple-home/main/README.md</ReadMe>
+  <Overview>Shows your UniFi Protect doorbell and your other UniFi cameras in Apple Home, on Apple TV, iPhone, iPad and Apple Watch. When somebody rings, the live picture pops up, with two-way sound. It talks to your UniFi console directly: no cloud, no Home Assistant, no Homebridge. A setup page finds your doorbell and cameras, a Debug tab says what's wrong if something is, and Demo Mode lets you look around without a console. Not made or approved by Apple or Ubiquiti.</Overview>
+  <Requires>A UniFi console with UniFi Protect 7 or later and an API key (UniFi Protect, Integrations, Create API Key). Keep the network on Host, or on a custom network such as br0: Apple Home can't find the app on Bridge.</Requires>
+  <Category>HomeAutomation: Security:</Category>
+  <ExtraSearchTerms>unifi protect ubiquiti homekit apple home doorbell camera apple tv</ExtraSearchTerms>
+  <License>MIT</License>
+  <WebUI>http://[IP]:[PORT:8480]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/TRENX-TB/Unifi-apple-home/main/templates/doorbell-homekit.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/TRENX-TB/Unifi-apple-home/main/public/icon-512.png</Icon>
+  <ExtraParams>--user=0 --read-only --tmpfs=/tmp --security-opt=no-new-privileges:true --restart=unless-stopped --stop-timeout=10 --cpu-shares=2048</ExtraParams>
+  <Config Name="Settings" Target="/config" Default="/mnt/user/appdata/doorbell-homekit/config" Mode="rw" Description="The settings, the API key and the HomeKit pairings. Back this folder up and keep the copy to yourself." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/doorbell-homekit/config</Config>
+  <Config Name="Web Page Password" Target="WEB_PASSWORD" Default="" Mode="" Description="Recommended. Any user name works with it. Empty: everybody in your network can open the page." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Web Page Port" Target="WEB_PORT" Default="8480" Mode="" Description="The port of the web page. If you change it, change it in the WebUI address (advanced view) as well." Type="Variable" Display="always" Required="true" Mask="false">8480</Config>
+  <Config Name="Intel Graphics" Target="/dev/dri" Default="" Mode="" Description="Optional: enter /dev/dri if your server has it, for Quick Sync. Otherwise leave it empty." Type="Device" Display="always" Required="false" Mask="false"/>
+  <Config Name="Time Zone" Target="TZ" Default="" Mode="" Description="Optional, for the times in the log, e.g. Europe/London." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="HomeKit Port" Target="HAP_PORT" Default="47180" Mode="" Description="The doorbell's HomeKit port. The other cameras use the ones after it." Type="Variable" Display="advanced" Required="true" Mask="false">47180</Config>
+  <Config Name="Allowed Names" Target="ALLOWED_HOSTS" Default="" Mode="" Description="Only if you open the page by a domain name of your own: that name. Several: separate them with commas." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Reverse Proxies" Target="TRUST_PROXY" Default="0" Mode="" Description="How many reverse proxies stand in front of the page: usually 0, or 1." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
+  <Config Name="Console Certificate" Target="UNIFI_CERT_SHA256" Default="" Mode="" Description="Optional: only talk to the console with this certificate fingerprint. The README says how to get it." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="The user the app runs as. 99 is Unraid's nobody. It never runs as root." Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="The group the app runs as. 100 is Unraid's users." Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
+</Container>

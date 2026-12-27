@@ -4,6 +4,8 @@ import test from 'node:test';
 import { CAMERAS, KEY, app, fakeConsole, tidy, wait } from './helpers.js';
 
 test.after(tidy);
+/* the settings without the ports: a camera gets its port when it's published, which can happen at any moment */
+const kept = (v) => ({ ...v, cams: { ...v.cams, list: v.cams.list.map((c) => ({ ...c, home: { ...c.home, port: 0 } })) } });
 const page = async (a) => { const r = await a.ask('/'); return r.status === 302 ? r.headers.location : r.status; };
 
 test('the first start', { timeout: 60000 }, async (t) => {
@@ -30,7 +32,7 @@ test('the first start', { timeout: 60000 }, async (t) => {
   await t.test('starting again keeps everything, and can be left', async () => {
     const was = a.config(); assert.equal((await a.post('/api/reset', { what: 'setup' })).status, 200); assert.equal(await page(a), '/setup');
     const { setup } = (await a.ask('/api/start')).json; assert.deepEqual(setup, { needed: true, again: true, host: c.at, keySet: true, doorbell: 'bell1', out: ['cam1'] });
-    assert.equal((await a.post('/api/setup', { cancel: true })).status, 200); assert.equal(await page(a), 200); assert.deepEqual(a.config(), was);
+    assert.equal((await a.post('/api/setup', { cancel: true })).status, 200); assert.equal(await page(a), 200); assert.deepEqual(kept(a.config()), kept(was));
     await a.post('/api/reset', { what: 'setup' }); assert.equal((await a.post('/api/setup', { host: c.at, key: '', doorbell: 'bell1', out: [] })).status, 200);
     const now = a.config(); assert.deepEqual([now.homekit.mac, now.homekit.pin, now.console], [was.homekit.mac, was.homekit.pin, was.console]); assert.equal(now.cams.list[0].off, false); assert.equal(now.cams.list[0].home.mac, was.cams.list[0].home.mac);
   });
