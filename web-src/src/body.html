@@ -2,8 +2,7 @@
 /* before first paint: the Colourful theme and its mood, so the page doesn't flash (light or dark comes from the kit's own saved theme) */
 (function () { try {
   var d = document.documentElement, g = function (k, v) { return JSON.parse(localStorage.getItem(LG_KEY + 'ui.' + k) || JSON.stringify(v)); };
-  if (g('apptheme', '') === 'colourful') d.classList.add('colourful');
-  if (g('mood', '') === 'alert') d.classList.add('mood-alert');
+  if (g('apptheme', '') === 'colourful') d.classList.add('colourful', g('mood', '') === 'off' ? 'mood-off' : 'mood-cool');
 } catch (e) {} })();
 /* the setup page: known before anything is painted, and first in line for the browser's Back, which goes one step back there (wizard.js) */
 (function () {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0
+
+- **Colourful follows your accent colour.** The page takes a soft shade of it, in any of the ten colours, instead of always blue. Buttons and icons are
+  toned down to match.
+- On a fault, or without the server, the Colourful page turns grey instead of red, and fades there and back.
+- Colourful Style, Light or Dark, has a row of its own in the settings, and is in the setup too.
+- Fixed: Reset Appearance left Colourful on.
+
 ## 2.3.4
 
 - Removed the theme button at the top of the page. The theme is under Settings → Appearance, and in the setup.

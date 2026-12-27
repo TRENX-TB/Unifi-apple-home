@@ -50,10 +50,13 @@ a = kit.index('<!-- APPEARANCE'); a = kit.index('<div>', a)
 z = kit.index('<span id="reset-label"', a); z = kit.index('</div>\n        </div>', z) + len('</div>\n        </div>')
 look = kit[a:z]
 dark = re.search(r'            <button class="row" onclick="toggleTheme\(\)".*?</button>\n', look, re.S).group(0)
-theme = '''            <div class="row block" data-kw="theme dark light colourful colorful mode">
-              <span class="row-lead"><span class="tile" style="--t:#3a3a3c"><span data-icon="moon"></span></span><span class="row-text"><span class="row-label">Theme</span><span class="row-sub">Colourful turns red on a fault</span></span></span>
+theme = '''            <div class="row block" data-kw="dark light mode colour color colourful colorful">
+              <span class="row-lead"><span class="tile" style="--t:#545458"><span data-icon="moon"></span></span><span class="row-label">Theme</span></span>
               <div id="seg-theme" class="seg" style="--n:3"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="colourful">Colourful</button></div>
-              <div id="colour-tone" class="hidden"><div class="row-sub" style="margin-bottom:8px">Colourful style</div><div id="seg-ctone" class="seg" style="--n:2"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+            </div>
+            <div id="row-ctone" class="row block hidden" data-kw="dark light mode color theme">
+              <span class="row-lead"><span class="tile" style="--t:#2f7cf6"><span data-icon="palette"></span></span><span class="row-label">Colourful Style</span></span>
+              <div id="seg-ctone" class="seg" style="--n:2"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
             </div>
 '''
 look = swap(look, dark, theme)

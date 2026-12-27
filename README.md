@@ -80,7 +80,7 @@ Not included: HomeKit Secure Video. Protect already records.
     <source media="(max-width: 600px)" srcset="docs/themes-small.webp">
     <img src="docs/themes.webp" width="100%" alt="The doorbell in four looks: Light, Dark, and Colourful in its dark and its light style">
   </picture><br>
-  <sub>Light, Dark and Colourful</sub>
+  <sub>Light, Dark and Colourful, which takes your accent colour</sub>
 </p>
 
 <p align="center"><sub>All pictures show made-up data.</sub></p>

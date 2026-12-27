@@ -55,21 +55,30 @@ const mbit = (k) => (k == null ? '' : k >= 1000 ? `${(k / 1000).toFixed(1)} Mbps
 const HOW = { copy: 'original', hw: 'converted', cpu: 'converted' };
 const shapeOf = (w, h) => { const n = [[3 / 4, '3:4'], [9 / 16, '9:16'], [1, '1:1'], [4 / 3, '4:3'], [16 / 9, '16:9']].find(([x]) => Math.abs(w / h / x - 1) < 0.02); return `${n ? `${n[1]} ` : ''}${h > w ? 'tall' : h < w ? 'wide' : 'square'}`; };
 
-/* ------------------------------ theme: Light, Dark or Colourful ------------------------------ */
-const currentTheme = () => (html.classList.contains('colourful') ? 'colourful' : html.classList.contains('dark') ? 'dark' : 'light');
+/* ------------------------------ theme: Light, Dark or Colourful ------------------------------
+   Colourful has its own style, Light or Dark, and colours only the page: a soft shade of your accent colour, or grey while something is wrong. */
+const colourful = () => html.classList.contains('colourful'), currentTheme = () => (colourful() ? 'colourful' : html.classList.contains('dark') ? 'dark' : 'light'), colourTone = () => (load('ctone', 'dark') === 'light' ? 'light' : 'dark');
 function setAppTheme(t) {
+  if (t === 'colourful') setMood(mood, true);                              // the colour first, so turning Colourful on doesn't glide from a stale one
   html.classList.toggle('colourful', t === 'colourful');
-  const base = t === 'colourful' ? load('ctone', 'dark') : t;            // Colourful has a light and a dark style of its own
-  sset(LG_KEY + 'theme', base); applyTheme(base); store('apptheme', t); syncTheme();
+  const base = t === 'colourful' ? colourTone() : t; sset(LG_KEY + 'theme', base); applyTheme(base); store('apptheme', t); syncTheme();
 }
-function setTone(v) { store('ctone', v); if (currentTheme() === 'colourful') { sset(LG_KEY + 'theme', v); applyTheme(v); syncTheme(); } }
+function setTone(v) { store('ctone', v); if (colourful()) { sset(LG_KEY + 'theme', v); applyTheme(v); } syncTheme(); }
 function syncTheme() {
-  const t = currentTheme();
-  for (const id of ['seg-theme', 'setup-theme']) if ($i(id)) setSeg($i(id), t); setSeg($i('seg-ctone'), html.classList.contains('dark') ? 'dark' : 'light');
-  $i('colour-tone').classList.toggle('hidden', t !== 'colourful');
-  if (t === 'colourful') $i('meta-theme-color').setAttribute('content', getComputedStyle(html).getPropertyValue('--bg').trim());
+  for (const [id, v] of [['seg-theme', currentTheme()], ['setup-theme', currentTheme()], ['seg-ctone', colourTone()], ['setup-tone', colourTone()]]) if ($i(id)) setSeg($i(id), v);
+  $i('row-ctone').classList.toggle('hidden', !colourful());
+  if (colourful()) { const c = getComputedStyle(html).getPropertyValue('--mbg').trim(); if (c) $i('meta-theme-color').setAttribute('content', c); }          // the status bar takes the page's colour
 }
-function setMood(alert) { if (html.classList.contains('mood-alert') === alert) return; html.classList.toggle('mood-alert', alert); store('mood', alert ? 'alert' : ''); if (currentTheme() === 'colourful') syncTheme(); }
+/* 'cool': your accent colour. 'off': grey, for a fault or no server. Nothing: not known yet, so it stays as it is. */
+let mood = load('mood', '') === 'off' ? 'off' : 'cool', moodT = 0, settled = false;
+function setMood(m, force) {
+  if (!m) return; const changed = !html.classList.contains(`mood-${m}`), fade = colourful() && changed && settled && canAnimate(); settled ||= !force; if (!force && !changed) return;
+  if (fade) { clearTimeout(moodT); html.classList.add('mood-fade'); moodT = setTimeout(() => { html.classList.remove('mood-fade'); syncTheme(); GLens.recap(); }, 364); }          // glides once; the glass and the status bar catch up after it
+  mood = m; for (const x of ['cool', 'off']) html.classList.toggle(`mood-${x}`, x === m); store('mood', m);
+  if (!fade && colourful() && changed) { html.classList.add('mood-snap'); requestAnimationFrame(() => { syncTheme(); requestAnimationFrame(() => html.classList.remove('mood-snap')); }); }
+}
+$i('accent-picker').addEventListener('click', syncTheme);
+$i('reset-label').closest('.row').addEventListener('click', () => { if (sget(LG_KEY + 'theme', null) === null) { html.classList.remove('colourful'); store('apptheme', ''); store('ctone', 'dark'); syncTheme(); } });          // the kit's reset doesn't know Colourful
 
 /* ------------------------------ settings: shown at once, kept by the server ------------------------------ */
 const pend = {};
@@ -153,7 +162,7 @@ const viewLine = (v) => (v.state !== 'playing' && v.state !== 'ended' ? 'Opening
 function renderHome() {
   const o = up ? S.overall : { level: 'warn', text: 'No Server', title: 'Server Not Reached', sub: 'This page lost its connection. It’s trying again by itself', go: '' };
   setText($i('status-text'), demoOn ? 'Demo' : o.text); setClass($i('status-dot'), `dot ${LV[o.level] ?? 'idle'}`);
-  setMood(o.level === 'warn');
+  setMood({ warn: 'off', busy: '' }[o.level] ?? 'cool');
   const n = $i('notice'), show = o.level === 'setup' || o.level === 'warn', [ic, c, label] = NOTICE[o.go] || ['info', '#ff453a', ''];
   n.classList.toggle('hidden', !show);
   if (show) { setIcon($i('notice-ic'), ic); setVar($i('notice-tile'), '--t', o.level === 'warn' ? '#ff453a' : c); setText($i('notice-title'), o.title); setText($i('notice-sub'), o.sub); setText($i('notice-btn'), o.level === 'warn' && o.go !== 'debug' ? 'Open Settings' : label); $i('notice-btn').classList.toggle('hidden', !label); $i('notice-btn').dataset.go = o.go; }
@@ -389,7 +398,7 @@ const PAGE = {
 };
 queueMicrotask(async () => {                                 // once the rest of the script has been read
   let first; while (!first) { try { first = await api('GET', '/api/start'); } catch (e) { PAGE.down(); await new Promise((r) => setTimeout(r, 2000)); } }
-  if (first.setup.needed) { startSetup(first.setup); return; }
+  if (first.setup.needed) { setMood('cool', true); startSetup(first.setup); return; }
   settingsExtras({ update: first.update, settings: first.app });
   if (first.app.demo) { demoOn = !window.PREVIEW; NET = window.DEMO = makeDemo(); }
   NET.open(PAGE);
