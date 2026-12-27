@@ -48,10 +48,14 @@ function startSetup(from) {
   };
   const theme = {
     id: 'theme', title: 'Theme', text: 'How this page looks on this device. Each phone, tablet and computer can have its own.',
-    body: () => `<div class="card overflow-hidden iconed"><div class="row block"><span class="row-lead">${tile('moon', '#3a3a3c')}<span class="row-label">Theme</span></span><div class="seg" id="setup-theme" style="--n:3"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="colourful">Colourful</button></div></div>
+    body: () => `<div class="card overflow-hidden iconed"><div class="row block"><span class="row-lead">${tile('moon', '#545458')}<span class="row-label">Theme</span></span><div class="seg" id="setup-theme" style="--n:3"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="colourful">Colourful</button></div></div>
+      ${colourful() ? `<div class="row block"><span class="row-lead">${tile('palette', '#2f7cf6')}<span class="row-label">Colourful Style</span></span><div class="seg" id="setup-tone" style="--n:2"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>` : ''}
       <div class="row block"><span class="row-lead"><span class="tile">${svg('palette')}</span><span class="row-label">Accent Colour</span></span><div class="swatches" role="radiogroup" aria-label="Accent Colour">${ACCENTS.map(([k, c]) => `<button class="swatch" style="--c:${c}" role="radio" aria-checked="${k === (html.dataset.accent || 'green')}" aria-label="${k}" data-do="accent:${k}"></button>`).join('')}</div></div></div>`,
-    drawn: (root) => initSeg(root.querySelector('#setup-theme'), currentTheme(), setAppTheme),
-    actions: { accent(k) { setAccent(k); } },
+    drawn(root) {
+      initSeg(root.querySelector('#setup-theme'), currentTheme(), (v) => { setAppTheme(v); setTimeout(() => root.dispatchEvent(new Event('wizarddraw')), canAnimate() ? 300 : 0); });
+      const tone = root.querySelector('#setup-tone'); if (tone) initSeg(tone, colourTone(), setTone);
+    },
+    actions: { accent(k) { setAccent(k); syncTheme(); } },
   };
   const ready = {
     id: 'ready', title: 'Ready', text: 'Check this over. Everything can be changed later.',

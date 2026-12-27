@@ -586,15 +586,45 @@ html.gl #gl-bar.ready, html.gl #gl-pill.ready { opacity: 1; }
 .qr svg { display: block; width: 100%; height: 100%; }
 .pair-code { margin: 14px 0 4px; font-size: 28px; line-height: 34px; font-weight: 700; user-select: text; -webkit-user-select: text; }
 
-/* ============================== Colourful ============================== */
-/* Only the page is coloured: blue when all is well, red when something needs you. The glass takes its colour from what's behind it. */
-html.colourful.dark { --bg: #0a3a8f; --cell: #38383c; }
-html.colourful:not(.dark) { --bg: #2f7cf6; }
-html.colourful.mood-alert.dark { --bg: #7d1a12; }
-html.colourful.mood-alert:not(.dark) { --bg: #f04a2e; }
+/* ============================== THEME: Colourful ============================== */
+/* Only the page is coloured: one flat, soft shade of your accent colour, grey while something is wrong or the server can't be reached (html.mood-off).
+   Cards stay standard iOS panels and the glass is never tinted; it just shows what's behind it. */
+@property --mbg { syntax: '<color>'; inherits: true; initial-value: #2f4d6c; }
+html.colourful { --bg: var(--mbg); --mbg: var(--page); }
+html.colourful.dark { --mbg: var(--deep); --cell: #38383c; }   /* cards one neutral step off Dark's, so they stand clear of the colour */
+html.colourful.mood-off { --mbg: #8a8c94; } html.colourful.dark.mood-off { --mbg: #1e1f24; }
 html.colourful body { transition: background-color .35s ease; }
-html.colourful :is(.large-title, .section-label, .section-label button, .section-foot) { color: #fff; }
-html.colourful .section-label { opacity: .9; } html.colourful .section-foot { opacity: .85; }
+html.mood-fade { transition: --mbg .294s ease; } html:is(.mood-fade, .mood-snap) body { transition: none; }
+/* The accent and the icon tiles are the same colours, toned down to go with the page */
+html.colourful { --accent: var(--soft); }
+@supports (color: color-mix(in oklab, red, blue)) {
+  html.colourful:not([data-icons="mono"]) .tile { background: color-mix(in oklab, var(--t, rgb(var(--accent))) 82%, #8e8e93); }
+}
+/* text that sits straight on the colour is white in both styles */
+html.colourful :is(.large-title, #header-title, .section-label, .section-label button, .section-foot) { color: #fff; }
+html.colourful:not(.dark) #header-title { color: var(--label); }   /* over white cards the strip turns pale */
+html.colourful :is(.section-label, .section-foot) { opacity: .94; }
+html.colourful .section-label button { font-weight: 600; }
+/* Text in the accent colour gets a light tint of it, or a deep shade in the Light style: on the grey buttons it reads better, and on the glass
+   (the chosen tab, and the lens, which takes its colour from a bare <i> it puts in the body) the accent itself would melt into a page of the same colour */
+html.colourful.dark :is(#ios-tabbar, #header-ctrls, body > i, .fill-btn, .chip:not(.tint-btn, .is-active), .card-link, .accent, .check) { --accent: var(--lit); }
+html.colourful:not(.dark) :is(#ios-tabbar, #header-ctrls, body > i, .fill-btn, .chip:not(.tint-btn, .is-active), .card-link, .accent, .check) { --accent: var(--ink); }
+html.colourful:not(.dark) #app-header { --ios-green: 0 104 44; }
+/* plain Light too: text in yellow can't be read on white */
+html:not(.dark)[data-accent="yellow"] :is(#ios-tabbar, #header-ctrls, body > i, .fill-btn, .chip:not(.tint-btn, .is-active), .card-link, .section-label, .accent, .check) { --accent: var(--ink); }
+/* One row per accent, all of about the same lightness and strength, so no colour shouts louder than another. To add one: a row here
+   and its name in the kit's ACCENTS. --soft: the accent in this theme · --deep, --page: the page in the Dark and the Light style ·
+   --lit, --ink: accent-coloured text in those two */
+html                         { --soft: 103 196 116; --deep: #2d543d; --page: #4a8662; --lit: 142 229 159; --ink: 0 97 38; }   /* green, the default */
+html[data-accent="blue"]     { --soft: 64 133 220; --deep: #2f4d6c; --page: #4c7bab; --lit: 168 206 255; --ink: 0 75 150; }
+html[data-accent="indigo"]   { --soft: 95 101 195; --deep: #424470; --page: #6a6eab; --lit: 193 197 254; --ink: 67 57 160; }
+html[data-accent="purple"]   { --soft: 174 111 209; --deep: #564064; --page: #89689e; --lit: 227 182 255; --ink: 105 40 138; }
+html[data-accent="pink"]     { --soft: 222 94 109; --deep: #6c3c4d; --page: #b06680; --lit: 254 178 191; --ink: 142 13 60; }
+html[data-accent="red"]      { --soft: 223 101 88; --deep: #6f3d39; --page: #b7665f; --lit: 254 181 174; --ink: 144 16 26; }
+html[data-accent="orange"]   { --soft: 238 162 72; --deep: #694430; --page: #bc784a; --lit: 254 192 128; --ink: 118 69 0; }
+html[data-accent="yellow"]   { --soft: 241 202 86; --deep: #5f4f2c; --page: #a8823c; --lit: 250 216 111; --ink: 97 78 0; }
+html[data-accent="teal"]     { --soft: 73 167 185; --deep: #1f5359; --page: #38848c; --lit: 69 225 250; --ink: 3 84 96; }
+html[data-accent="graphite"] { --soft: 139 139 143; --deep: #46474c; --page: #707178; --lit: 207 209 214; --ink: 75 77 84; }
 /* grey controls that sit straight on the colour would sink into it */
 html.colourful #log-part > .flex .chip:not(.is-active) { background: var(--cell); }
 html.colourful #log-seg { background: var(--cell); } html.colourful:not(.dark) #log-seg .seg-thumb { background: var(--bg); } html.colourful:not(.dark) #log-seg button[aria-pressed="true"] { color: #fff; }
@@ -637,8 +667,7 @@ a.row { color: inherit; text-decoration: none; }   /* links among the rows */
 /* before first paint: the Colourful theme and its mood, so the page doesn't flash (light or dark comes from the kit's own saved theme) */
 (function () { try {
   var d = document.documentElement, g = function (k, v) { return JSON.parse(localStorage.getItem(LG_KEY + 'ui.' + k) || JSON.stringify(v)); };
-  if (g('apptheme', '') === 'colourful') d.classList.add('colourful');
-  if (g('mood', '') === 'alert') d.classList.add('mood-alert');
+  if (g('apptheme', '') === 'colourful') d.classList.add('colourful', g('mood', '') === 'off' ? 'mood-off' : 'mood-cool');
 } catch (e) {} })();
 /* the setup page: known before anything is painted, and first in line for the browser's Back, which goes one step back there (wizard.js) */
 (function () {
@@ -810,10 +839,13 @@ a.row { color: inherit; text-decoration: none; }   /* links among the rows */
         <div>
           <div class="section-label"><span>Appearance</span></div>
           <div class="card overflow-hidden iconed" id="appearance-card">
-            <div class="row block" data-kw="theme dark light colourful colorful mode">
-              <span class="row-lead"><span class="tile" style="--t:#3a3a3c"><span data-icon="moon"></span></span><span class="row-text"><span class="row-label">Theme</span><span class="row-sub">Colourful turns red on a fault</span></span></span>
+            <div class="row block" data-kw="dark light mode colour color colourful colorful">
+              <span class="row-lead"><span class="tile" style="--t:#545458"><span data-icon="moon"></span></span><span class="row-label">Theme</span></span>
               <div id="seg-theme" class="seg" style="--n:3"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="colourful">Colourful</button></div>
-              <div id="colour-tone" class="hidden"><div class="row-sub" style="margin-bottom:8px">Colourful style</div><div id="seg-ctone" class="seg" style="--n:2"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+            </div>
+            <div id="row-ctone" class="row block hidden" data-kw="dark light mode color theme">
+              <span class="row-lead"><span class="tile" style="--t:#2f7cf6"><span data-icon="palette"></span></span><span class="row-label">Colourful Style</span></span>
+              <div id="seg-ctone" class="seg" style="--n:2"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
             </div>
             <div class="row block" data-kw="text font bigger smaller">
               <span class="row-lead"><span class="tile" style="--t:#0a84ff"><span data-icon="textsize"></span></span><span class="row-label">Display Size</span></span>
@@ -3270,7 +3302,7 @@ const makeDemo = () => {
   const other = (c) => { const home = !['pair', 'new'].includes(scene) && c.id !== 'd'; return { id: c.id, name: c.name, model: c.model, w: c.w, h: c.h, off: false, gone: false, online: true, hub: { status: 'off' }, home: { status: 'ready', error: '', paired: home, connected: home ? 3 : 0, port: 47180 + 'abcd'.indexOf(c.id) }, picture: { at: null, error: '' } }; };
   const view = (more) => ({ n: 8, who: '192.168.1.30', cam: 'a', name: 'Front Door', state: 'playing', since: Date.now(), w: 1920, h: 2560, fps: 24, how: 'copy', codec: 'h264', slow: false, eased: false, kbps: 8120, frames: 0, firstMs: 104, sound: true, late: 0, off: 2, lost: { now: 0, all: 0, jitter: 1, rtt: 2 }, asks: 0, other: '', asked: { w: 960, h: 1280, fps: 30, kbps: 2000 }, ...more });
   const st = {
-    version: '2.3.4', startedAt: t0 - 187 * 60 * MIN, now: t0, console: { host: '192.168.1.1', hasKey: true, status: 'ok', error: '', version: '7.4.114', ms: 14 }, events: { status: 'ok', since: t0 - 3 * 3600e3, error: '' },
+    version: '2.4.0', startedAt: t0 - 187 * 60 * MIN, now: t0, console: { host: '192.168.1.1', hasKey: true, status: 'ok', error: '', version: '7.4.114', ms: 14 }, events: { status: 'ok', since: t0 - 3 * 3600e3, error: '' },
     cameras: cams, doorbell: 'a', cam: cams[0], hub: { status: 'live', error: '', since: t0 - 3 * 3600e3, drops: 0, w: 1920, h: 2560, codec: 'h264', audio: true, via: 'RTSP on port 7447', fps: 24, kbps: 8120, gap: 5, jitter: 14, delay: 142 },
     homekit: { status: 'ready', error: '', name: 'Front Door', paired: scene !== 'pair', connected: 3, listening: 3, iface: 'br0', ip: '192.168.1.50', auto: true, port: 47180, sizes: [[960, 1280], [768, 1024], [480, 640], [360, 480], [240, 320], [320, 240]] },
     cams: cams.slice(1).map(other), streams: [], lastStream: view({ n: 7, state: 'ended', why: 'closed', since: t0 - 46 * MIN, frames: 1008, error: '' }), ringing: false, picture: { at: t0, ms: 190, error: '' }, rawCount: 12,
@@ -3280,7 +3312,7 @@ const makeDemo = () => {
   const E = (kind, title, min, more = {}) => ({ id: `d${n++}`, at: t0 - min * MIN, kind, title, detail: '', ...more });
   let events = scene === 'setup' ? [] : [E('view', 'Live view on 192.168.1.30', 46, { ok: true, detail: '1920×2560, there after 0.1 s', secs: 42 }), E('ring', 'Doorbell rang', 47, { ok: true, detail: 'Told 3 Apple devices' }), E('view', 'Garden on 192.168.1.30', 95, { ok: true, detail: '2688×1512, there after 0.1 s', secs: 63 }), E('system', 'Doorbell back online', 188, { detail: 'Front Door' }), E('ring', 'Doorbell rang', 1490, { ok: false, detail: 'No Apple device was listening' }), E('system', 'Added to Apple Home', 2950, { detail: 'The setup code was used' })];
   let ln = 0; const L = (level, src, msg, at = Date.now()) => ({ n: ++ln, at, level, src, msg });
-  const logs = [L('info', 'app', 'Doorbell HomeKit 2.3.4 is starting', t0 - 187 * MIN), L('info', 'video', 'ffmpeg 7.1.4-Jellyfin. Intel Quick Sync: ready on /dev/dri/renderD128', t0 - 187 * MIN), L('info', 'unifi', 'Connected to the console at 192.168.1.1', t0 - 187 * MIN), L('info', 'app', 'The doorbell’s picture is 1920×2560, 3:4 tall. Apple Home gets it in that shape', t0 - 187 * MIN + 2000), L('info', 'video', 'The doorbell’s stream is open: 1920×2560, 24 fps, H.264, with sound', t0 - 187 * MIN + 3000), L('info', 'homekit', '“Garden” is offered to Apple Home on br0 (192.168.1.50), port 47181', t0 - 187 * MIN + 3400), L('warn', 'unifi', 'Live connection for rings lost: the console closed it. Trying again in 1 s', t0 - 95 * MIN), L('info', 'unifi', 'Live connection for rings is open', t0 - 95 * MIN + 1200), L('info', 'app', 'The doorbell rang: Told 3 Apple devices', t0 - 47 * MIN), L('info', 'video', 'Live view 7 has its first picture after 0.1 s: 1920×2560, the doorbell’s own picture', t0 - 46 * MIN)];
+  const logs = [L('info', 'app', 'Doorbell HomeKit 2.4.0 is starting', t0 - 187 * MIN), L('info', 'video', 'ffmpeg 7.1.4-Jellyfin. Intel Quick Sync: ready on /dev/dri/renderD128', t0 - 187 * MIN), L('info', 'unifi', 'Connected to the console at 192.168.1.1', t0 - 187 * MIN), L('info', 'app', 'The doorbell’s picture is 1920×2560, 3:4 tall. Apple Home gets it in that shape', t0 - 187 * MIN + 2000), L('info', 'video', 'The doorbell’s stream is open: 1920×2560, 24 fps, H.264, with sound', t0 - 187 * MIN + 3000), L('info', 'homekit', '“Garden” is offered to Apple Home on br0 (192.168.1.50), port 47181', t0 - 187 * MIN + 3400), L('warn', 'unifi', 'Live connection for rings lost: the console closed it. Trying again in 1 s', t0 - 95 * MIN), L('info', 'unifi', 'Live connection for rings is open', t0 - 95 * MIN + 1200), L('info', 'app', 'The doorbell rang: Told 3 Apple devices', t0 - 47 * MIN), L('info', 'video', 'Live view 7 has its first picture after 0.1 s: 1920×2560, the doorbell’s own picture', t0 - 46 * MIN)];
   const raws = [{ at: t0 - 47 * MIN, type: 'add', item: { id: '66f1c0de', modelKey: 'event', type: 'ring', start: t0 - 47 * MIN, device: 'a' } }, { at: t0 - 48 * MIN, type: 'add', item: { id: '66f1c0dd', modelKey: 'event', type: 'smartDetectZone', start: t0 - 48 * MIN, device: 'a', smartDetectTypes: ['person'] } }];
   const checks = [['console', 'Console', 'server', 'Protect 7.4.114, 14 ms', 'Reaches your UniFi console and asks which version of Protect it runs.'], ['doorbell', 'Doorbell', 'doorbell', 'Front Door · UVC Doorbell Lite', 'Looks the chosen doorbell up in Protect and sees whether it’s online.'], ['events', 'Rings', 'bell', 'Last ring 47 min ago', 'The open connection on which the console reports a press of the button, the moment it happens.'], ['picture', 'Still Picture', 'camera', '1920×2560, 0.2 s', 'Takes a picture, as Apple Home does for the notification and the tile.'],
     ['stream', 'Video Stream', 'video', '1920×2560, 24 fps, H.264', 'Watches the doorbell’s stream for three seconds: its size, its pace, and how evenly it comes in.', { hint: 'RTSP on port 7447, 8.1 Mbps, a full picture every 5 s. Pictures come in up to 14 ms unevenly; the app evens that out before they go to Apple. Apple TV gets this picture untouched.' }], ['convert', 'Video Tools', 'gauge', 'Quick Sync, 6.2× real time', 'Tries out what makes a picture smaller for slow connections or an Apple Watch, and the sound format Apple Home uses.', { hint: 'Uses /dev/dri/renderD128. At home nothing is converted; this is for views from away.' }],
@@ -3411,7 +3443,7 @@ const makeDemo = () => {
   /* looks like a code, but isn't one: there is nothing to add here */
   function fakeQr(seed = 7) { const N = 25; let d = '', r = seed; const next = () => (r = (r * 16807) % 2147483647) / 2147483647, eye = (x, y) => (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!eye(x, y) && next() > .52) d += `M${x} ${y}h1v1h-1z`; for (const [x, y] of [[0, 0], [18, 0], [0, 18]]) d += `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`; return { n: N, d }; }
   return {
-    send, text: async () => { await wait(200); return `Doorbell HomeKit 2.3.4 (preview on demo data)\n\n${JSON.stringify(st, null, 2)}`; },
+    send, text: async () => { await wait(200); return `Doorbell HomeKit 2.4.0 (preview on demo data)\n\n${JSON.stringify(st, null, 2)}`; },
     picture: async (id) => { await wait(isBell(id) ? 200 : rnd(120, 420)); if (isBell(id) && !st.cam?.online) throw new Error('The doorbell is offline'); return { blob: await grab(id), at: Date.now() }; },
     live(v, id) {
       clearInterval(liveT); const c = st.cams.find((x) => x.id === id); if (!v) { if (c) setTimeout(() => { c.hub = { status: 'off' }; push(); }, 1500); return; } let drawing = false;
@@ -3479,21 +3511,30 @@ const mbit = (k) => (k == null ? '' : k >= 1000 ? `${(k / 1000).toFixed(1)} Mbps
 const HOW = { copy: 'original', hw: 'converted', cpu: 'converted' };
 const shapeOf = (w, h) => { const n = [[3 / 4, '3:4'], [9 / 16, '9:16'], [1, '1:1'], [4 / 3, '4:3'], [16 / 9, '16:9']].find(([x]) => Math.abs(w / h / x - 1) < 0.02); return `${n ? `${n[1]} ` : ''}${h > w ? 'tall' : h < w ? 'wide' : 'square'}`; };
 
-/* ------------------------------ theme: Light, Dark or Colourful ------------------------------ */
-const currentTheme = () => (html.classList.contains('colourful') ? 'colourful' : html.classList.contains('dark') ? 'dark' : 'light');
+/* ------------------------------ theme: Light, Dark or Colourful ------------------------------
+   Colourful has its own style, Light or Dark, and colours only the page: a soft shade of your accent colour, or grey while something is wrong. */
+const colourful = () => html.classList.contains('colourful'), currentTheme = () => (colourful() ? 'colourful' : html.classList.contains('dark') ? 'dark' : 'light'), colourTone = () => (load('ctone', 'dark') === 'light' ? 'light' : 'dark');
 function setAppTheme(t) {
+  if (t === 'colourful') setMood(mood, true);                              // the colour first, so turning Colourful on doesn't glide from a stale one
   html.classList.toggle('colourful', t === 'colourful');
-  const base = t === 'colourful' ? load('ctone', 'dark') : t;            // Colourful has a light and a dark style of its own
-  sset(LG_KEY + 'theme', base); applyTheme(base); store('apptheme', t); syncTheme();
+  const base = t === 'colourful' ? colourTone() : t; sset(LG_KEY + 'theme', base); applyTheme(base); store('apptheme', t); syncTheme();
 }
-function setTone(v) { store('ctone', v); if (currentTheme() === 'colourful') { sset(LG_KEY + 'theme', v); applyTheme(v); syncTheme(); } }
+function setTone(v) { store('ctone', v); if (colourful()) { sset(LG_KEY + 'theme', v); applyTheme(v); } syncTheme(); }
 function syncTheme() {
-  const t = currentTheme();
-  for (const id of ['seg-theme', 'setup-theme']) if ($i(id)) setSeg($i(id), t); setSeg($i('seg-ctone'), html.classList.contains('dark') ? 'dark' : 'light');
-  $i('colour-tone').classList.toggle('hidden', t !== 'colourful');
-  if (t === 'colourful') $i('meta-theme-color').setAttribute('content', getComputedStyle(html).getPropertyValue('--bg').trim());
+  for (const [id, v] of [['seg-theme', currentTheme()], ['setup-theme', currentTheme()], ['seg-ctone', colourTone()], ['setup-tone', colourTone()]]) if ($i(id)) setSeg($i(id), v);
+  $i('row-ctone').classList.toggle('hidden', !colourful());
+  if (colourful()) { const c = getComputedStyle(html).getPropertyValue('--mbg').trim(); if (c) $i('meta-theme-color').setAttribute('content', c); }          // the status bar takes the page's colour
 }
-function setMood(alert) { if (html.classList.contains('mood-alert') === alert) return; html.classList.toggle('mood-alert', alert); store('mood', alert ? 'alert' : ''); if (currentTheme() === 'colourful') syncTheme(); }
+/* 'cool': your accent colour. 'off': grey, for a fault or no server. Nothing: not known yet, so it stays as it is. */
+let mood = load('mood', '') === 'off' ? 'off' : 'cool', moodT = 0, settled = false;
+function setMood(m, force) {
+  if (!m) return; const changed = !html.classList.contains(`mood-${m}`), fade = colourful() && changed && settled && canAnimate(); settled ||= !force; if (!force && !changed) return;
+  if (fade) { clearTimeout(moodT); html.classList.add('mood-fade'); moodT = setTimeout(() => { html.classList.remove('mood-fade'); syncTheme(); GLens.recap(); }, 364); }          // glides once; the glass and the status bar catch up after it
+  mood = m; for (const x of ['cool', 'off']) html.classList.toggle(`mood-${x}`, x === m); store('mood', m);
+  if (!fade && colourful() && changed) { html.classList.add('mood-snap'); requestAnimationFrame(() => { syncTheme(); requestAnimationFrame(() => html.classList.remove('mood-snap')); }); }
+}
+$i('accent-picker').addEventListener('click', syncTheme);
+$i('reset-label').closest('.row').addEventListener('click', () => { if (sget(LG_KEY + 'theme', null) === null) { html.classList.remove('colourful'); store('apptheme', ''); store('ctone', 'dark'); syncTheme(); } });          // the kit's reset doesn't know Colourful
 
 /* ------------------------------ settings: shown at once, kept by the server ------------------------------ */
 const pend = {};
@@ -3577,7 +3618,7 @@ const viewLine = (v) => (v.state !== 'playing' && v.state !== 'ended' ? 'Opening
 function renderHome() {
   const o = up ? S.overall : { level: 'warn', text: 'No Server', title: 'Server Not Reached', sub: 'This page lost its connection. It’s trying again by itself', go: '' };
   setText($i('status-text'), demoOn ? 'Demo' : o.text); setClass($i('status-dot'), `dot ${LV[o.level] ?? 'idle'}`);
-  setMood(o.level === 'warn');
+  setMood({ warn: 'off', busy: '' }[o.level] ?? 'cool');
   const n = $i('notice'), show = o.level === 'setup' || o.level === 'warn', [ic, c, label] = NOTICE[o.go] || ['info', '#ff453a', ''];
   n.classList.toggle('hidden', !show);
   if (show) { setIcon($i('notice-ic'), ic); setVar($i('notice-tile'), '--t', o.level === 'warn' ? '#ff453a' : c); setText($i('notice-title'), o.title); setText($i('notice-sub'), o.sub); setText($i('notice-btn'), o.level === 'warn' && o.go !== 'debug' ? 'Open Settings' : label); $i('notice-btn').classList.toggle('hidden', !label); $i('notice-btn').dataset.go = o.go; }
@@ -3813,7 +3854,7 @@ const PAGE = {
 };
 queueMicrotask(async () => {                                 // once the rest of the script has been read
   let first; while (!first) { try { first = await api('GET', '/api/start'); } catch (e) { PAGE.down(); await new Promise((r) => setTimeout(r, 2000)); } }
-  if (first.setup.needed) { startSetup(first.setup); return; }
+  if (first.setup.needed) { setMood('cool', true); startSetup(first.setup); return; }
   settingsExtras({ update: first.update, settings: first.app });
   if (first.app.demo) { demoOn = !window.PREVIEW; NET = window.DEMO = makeDemo(); }
   NET.open(PAGE);
@@ -4021,10 +4062,14 @@ function startSetup(from) {
   };
   const theme = {
     id: 'theme', title: 'Theme', text: 'How this page looks on this device. Each phone, tablet and computer can have its own.',
-    body: () => `<div class="card overflow-hidden iconed"><div class="row block"><span class="row-lead">${tile('moon', '#3a3a3c')}<span class="row-label">Theme</span></span><div class="seg" id="setup-theme" style="--n:3"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="colourful">Colourful</button></div></div>
+    body: () => `<div class="card overflow-hidden iconed"><div class="row block"><span class="row-lead">${tile('moon', '#545458')}<span class="row-label">Theme</span></span><div class="seg" id="setup-theme" style="--n:3"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="colourful">Colourful</button></div></div>
+      ${colourful() ? `<div class="row block"><span class="row-lead">${tile('palette', '#2f7cf6')}<span class="row-label">Colourful Style</span></span><div class="seg" id="setup-tone" style="--n:2"><span class="seg-thumb"></span><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>` : ''}
       <div class="row block"><span class="row-lead"><span class="tile">${svg('palette')}</span><span class="row-label">Accent Colour</span></span><div class="swatches" role="radiogroup" aria-label="Accent Colour">${ACCENTS.map(([k, c]) => `<button class="swatch" style="--c:${c}" role="radio" aria-checked="${k === (html.dataset.accent || 'green')}" aria-label="${k}" data-do="accent:${k}"></button>`).join('')}</div></div></div>`,
-    drawn: (root) => initSeg(root.querySelector('#setup-theme'), currentTheme(), setAppTheme),
-    actions: { accent(k) { setAccent(k); } },
+    drawn(root) {
+      initSeg(root.querySelector('#setup-theme'), currentTheme(), (v) => { setAppTheme(v); setTimeout(() => root.dispatchEvent(new Event('wizarddraw')), canAnimate() ? 300 : 0); });
+      const tone = root.querySelector('#setup-tone'); if (tone) initSeg(tone, colourTone(), setTone);
+    },
+    actions: { accent(k) { setAccent(k); syncTheme(); } },
   };
   const ready = {
     id: 'ready', title: 'Ready', text: 'Check this over. Everything can be changed later.',

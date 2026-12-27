@@ -50,15 +50,45 @@
 .qr svg { display: block; width: 100%; height: 100%; }
 .pair-code { margin: 14px 0 4px; font-size: 28px; line-height: 34px; font-weight: 700; user-select: text; -webkit-user-select: text; }
 
-/* ============================== Colourful ============================== */
-/* Only the page is coloured: blue when all is well, red when something needs you. The glass takes its colour from what's behind it. */
-html.colourful.dark { --bg: #0a3a8f; --cell: #38383c; }
-html.colourful:not(.dark) { --bg: #2f7cf6; }
-html.colourful.mood-alert.dark { --bg: #7d1a12; }
-html.colourful.mood-alert:not(.dark) { --bg: #f04a2e; }
+/* ============================== THEME: Colourful ============================== */
+/* Only the page is coloured: one flat, soft shade of your accent colour, grey while something is wrong or the server can't be reached (html.mood-off).
+   Cards stay standard iOS panels and the glass is never tinted; it just shows what's behind it. */
+@property --mbg { syntax: '<color>'; inherits: true; initial-value: #2f4d6c; }
+html.colourful { --bg: var(--mbg); --mbg: var(--page); }
+html.colourful.dark { --mbg: var(--deep); --cell: #38383c; }   /* cards one neutral step off Dark's, so they stand clear of the colour */
+html.colourful.mood-off { --mbg: #8a8c94; } html.colourful.dark.mood-off { --mbg: #1e1f24; }
 html.colourful body { transition: background-color .35s ease; }
-html.colourful :is(.large-title, .section-label, .section-label button, .section-foot) { color: #fff; }
-html.colourful .section-label { opacity: .9; } html.colourful .section-foot { opacity: .85; }
+html.mood-fade { transition: --mbg .294s ease; } html:is(.mood-fade, .mood-snap) body { transition: none; }
+/* The accent and the icon tiles are the same colours, toned down to go with the page */
+html.colourful { --accent: var(--soft); }
+@supports (color: color-mix(in oklab, red, blue)) {
+  html.colourful:not([data-icons="mono"]) .tile { background: color-mix(in oklab, var(--t, rgb(var(--accent))) 82%, #8e8e93); }
+}
+/* text that sits straight on the colour is white in both styles */
+html.colourful :is(.large-title, #header-title, .section-label, .section-label button, .section-foot) { color: #fff; }
+html.colourful:not(.dark) #header-title { color: var(--label); }   /* over white cards the strip turns pale */
+html.colourful :is(.section-label, .section-foot) { opacity: .94; }
+html.colourful .section-label button { font-weight: 600; }
+/* Text in the accent colour gets a light tint of it, or a deep shade in the Light style: on the grey buttons it reads better, and on the glass
+   (the chosen tab, and the lens, which takes its colour from a bare <i> it puts in the body) the accent itself would melt into a page of the same colour */
+html.colourful.dark :is(#ios-tabbar, #header-ctrls, body > i, .fill-btn, .chip:not(.tint-btn, .is-active), .card-link, .accent, .check) { --accent: var(--lit); }
+html.colourful:not(.dark) :is(#ios-tabbar, #header-ctrls, body > i, .fill-btn, .chip:not(.tint-btn, .is-active), .card-link, .accent, .check) { --accent: var(--ink); }
+html.colourful:not(.dark) #app-header { --ios-green: 0 104 44; }
+/* plain Light too: text in yellow can't be read on white */
+html:not(.dark)[data-accent="yellow"] :is(#ios-tabbar, #header-ctrls, body > i, .fill-btn, .chip:not(.tint-btn, .is-active), .card-link, .section-label, .accent, .check) { --accent: var(--ink); }
+/* One row per accent, all of about the same lightness and strength, so no colour shouts louder than another. To add one: a row here
+   and its name in the kit's ACCENTS. --soft: the accent in this theme · --deep, --page: the page in the Dark and the Light style ·
+   --lit, --ink: accent-coloured text in those two */
+html                         { --soft: 103 196 116; --deep: #2d543d; --page: #4a8662; --lit: 142 229 159; --ink: 0 97 38; }   /* green, the default */
+html[data-accent="blue"]     { --soft: 64 133 220; --deep: #2f4d6c; --page: #4c7bab; --lit: 168 206 255; --ink: 0 75 150; }
+html[data-accent="indigo"]   { --soft: 95 101 195; --deep: #424470; --page: #6a6eab; --lit: 193 197 254; --ink: 67 57 160; }
+html[data-accent="purple"]   { --soft: 174 111 209; --deep: #564064; --page: #89689e; --lit: 227 182 255; --ink: 105 40 138; }
+html[data-accent="pink"]     { --soft: 222 94 109; --deep: #6c3c4d; --page: #b06680; --lit: 254 178 191; --ink: 142 13 60; }
+html[data-accent="red"]      { --soft: 223 101 88; --deep: #6f3d39; --page: #b7665f; --lit: 254 181 174; --ink: 144 16 26; }
+html[data-accent="orange"]   { --soft: 238 162 72; --deep: #694430; --page: #bc784a; --lit: 254 192 128; --ink: 118 69 0; }
+html[data-accent="yellow"]   { --soft: 241 202 86; --deep: #5f4f2c; --page: #a8823c; --lit: 250 216 111; --ink: 97 78 0; }
+html[data-accent="teal"]     { --soft: 73 167 185; --deep: #1f5359; --page: #38848c; --lit: 69 225 250; --ink: 3 84 96; }
+html[data-accent="graphite"] { --soft: 139 139 143; --deep: #46474c; --page: #707178; --lit: 207 209 214; --ink: 75 77 84; }
 /* grey controls that sit straight on the colour would sink into it */
 html.colourful #log-part > .flex .chip:not(.is-active) { background: var(--cell); }
 html.colourful #log-seg { background: var(--cell); } html.colourful:not(.dark) #log-seg .seg-thumb { background: var(--bg); } html.colourful:not(.dark) #log-seg button[aria-pressed="true"] { color: #fff; }
