@@ -5,7 +5,7 @@
     python3 web-src/build.py --demo preview.html  the same page on demo data, for opening straight from a file
 
 The kit (template.html) is used as it is: its <head>, its styles, its engine down to YOUR APP, its tab bar and its Appearance
-card. Only the storage prefix, the names, the tabs and the Theme row are this app's. Nothing to install."""
+card. Only the storage prefix, the names, the tabs and the Theme row are this app's, and haptics are left out. Nothing to install."""
 import json, pathlib, re, sys
 
 here = pathlib.Path(__file__).resolve().parent
@@ -22,6 +22,15 @@ head, rest = kit.split('<style>\n', 1)
 css, rest = rest.split('\n</style>', 1)
 engine = rest[rest.rindex("<script>\n'use strict';") + 9:]
 engine = engine[:engine.index('/* ============================== YOUR APP')]
+
+# no haptics in this app: the kit's row, its hidden switch and everything that made a tick are left out
+css = swap(css, re.search(r'/\* Hidden haptic switch.*?\n#haptic \{.*?\}\n', css, re.S).group(0), '')
+engine = swap(engine, re.search(r"let hapticsOn = .*?hapticInput\.addEventListener\('click'.*?\n", engine, re.S).group(0), '')
+engine = swap(engine, re.search(r'function toggleHaptics\(\) \{.*?\n\}\n', engine, re.S).group(0), '')
+for old in ("  haptic: () => haptic(),\n", "    setSwitchId('sw-haptics', hapticsOn);\n", " hapticsOn = true; setSwitchId('sw-haptics', true);"):
+    engine = swap(engine, old, '')
+engine = re.sub(r'if \((?:[^()]|\([^()]*\))*\) haptic\(\);', '', engine)
+engine = re.sub(r' ?\bhaptic\(\);', '', engine).replace('HAPTICS & TOAST', 'TOAST')
 
 head = swap(head, "var LG_KEY = 'lg_';", "var LG_KEY = 'dbh_';")
 head = swap(head, '<meta name="apple-mobile-web-app-title" content="My App">', '<meta name="apple-mobile-web-app-title" content="Doorbell HK">')
@@ -49,6 +58,8 @@ theme = '''            <div class="row block" data-kw="theme dark light colourfu
 '''
 look = swap(look, dark, theme)
 
+look = swap(look, re.search(r'            <button class="row" onclick="toggleHaptics\(\)".*?</button>\n', look, re.S).group(0), '')
+
 body = swap(swap((src / 'body.html').read_text(), '/*__TABBAR__*/', nav), '/*__APPEARANCE__*/', look)
 read = lambda name: (src / name).read_text()
 css += '\n\n' + read('app.css') + '\n' + read('setup.css')
@@ -58,5 +69,6 @@ script = engine + read('demo.js') + '\n' + read('app.js') + '\n' + ''.join(read(
 script = script.replace('__VERSION__', package['version'])
 body = body.replace('__REPO__', repo)
 html = f'{head}<style>\n{css}</style>\n</head>\n<body>\n{body}<script>\n{script}</script>\n</body>\n</html>\n'
+assert not re.search(r'haptic(?!s\', \'blur2)|navigator\.vibrate', html, re.I), 'something still wants to tick'            # only the key that Reset Appearance clears may be left
 out = pathlib.Path(sys.argv[sys.argv.index('--demo') + 1]) if demo else here.parent / 'public' / 'index.html'
 out.write_text(html); print('wrote', out, len(html), 'bytes')

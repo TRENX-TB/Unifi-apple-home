@@ -14,7 +14,7 @@ function settingsExtras(state) {
   setSwitchId('sw-update', !!st.updateCheck); setSwitchId('sw-demo', !!st.demo);
   if (!first) return;
 
-  const on = (id, event, fn) => $i(id).addEventListener(event, (e) => { haptic(); Promise.resolve(fn(e.currentTarget)).catch(fail); });
+  const on = (id, event, fn) => $i(id).addEventListener(event, (e) => { Promise.resolve(fn(e.currentTarget)).catch(fail); });
   const save = async (patch) => { await api('POST', '/api/settings', { app: patch }); settingsExtras({ settings: { ...extras.settings, ...patch } }); };
   on('up-check', 'click', async (el) => {
     el.disabled = true;

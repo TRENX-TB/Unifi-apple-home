@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.4
+
+- Removed the theme button at the top of the page. The theme is under Settings → Appearance, and in the setup.
+- Removed haptics, and their switch in the settings.
+
 ## 2.3.3
 
 - Ready for Unraid's Apps: a template, and a finished image at `ghcr.io/trenx-tb/doorbell-homekit`. The app itself is the same as 2.3.2.

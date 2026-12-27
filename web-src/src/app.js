@@ -56,7 +56,6 @@ const HOW = { copy: 'original', hw: 'converted', cpu: 'converted' };
 const shapeOf = (w, h) => { const n = [[3 / 4, '3:4'], [9 / 16, '9:16'], [1, '1:1'], [4 / 3, '4:3'], [16 / 9, '16:9']].find(([x]) => Math.abs(w / h / x - 1) < 0.02); return `${n ? `${n[1]} ` : ''}${h > w ? 'tall' : h < w ? 'wide' : 'square'}`; };
 
 /* ------------------------------ theme: Light, Dark or Colourful ------------------------------ */
-const THEMES = ['light', 'dark', 'colourful'];
 const currentTheme = () => (html.classList.contains('colourful') ? 'colourful' : html.classList.contains('dark') ? 'dark' : 'light');
 function setAppTheme(t) {
   html.classList.toggle('colourful', t === 'colourful');
@@ -64,12 +63,10 @@ function setAppTheme(t) {
   sset(LG_KEY + 'theme', base); applyTheme(base); store('apptheme', t); syncTheme();
 }
 function setTone(v) { store('ctone', v); if (currentTheme() === 'colourful') { sset(LG_KEY + 'theme', v); applyTheme(v); syncTheme(); } }
-function cycleTheme() { haptic(); setAppTheme(THEMES[(THEMES.indexOf(currentTheme()) + 1) % 3]); }
 function syncTheme() {
   const t = currentTheme();
   for (const id of ['seg-theme', 'setup-theme']) if ($i(id)) setSeg($i(id), t); setSeg($i('seg-ctone'), html.classList.contains('dark') ? 'dark' : 'light');
   $i('colour-tone').classList.toggle('hidden', t !== 'colourful');
-  setIcon($i('hdr-theme-ic'), t === 'light' ? 'sun' : t === 'dark' ? 'moon' : 'palette');
   if (t === 'colourful') $i('meta-theme-color').setAttribute('content', getComputedStyle(html).getPropertyValue('--bg').trim());
 }
 function setMood(alert) { if (html.classList.contains('mood-alert') === alert) return; html.classList.toggle('mood-alert', alert); store('mood', alert ? 'alert' : ''); if (currentTheme() === 'colourful') syncTheme(); }
@@ -121,7 +118,7 @@ function livePicture(el, screen, none, who) {
     if (go && !live) { live = true; fed = false; frames = 0; NET.live(true, id); } else if (!go && live) stop();
     words();
   }
-  at('live').addEventListener('click', () => { haptic(); paused = !paused; retry = 0; sync(); });
+  at('live').addEventListener('click', () => { paused = !paused; retry = 0; sync(); });
   addEventListener('resize', () => requestAnimationFrame(paint));
   document.addEventListener('visibilitychange', () => { sync(); if (!document.hidden && !live && LG.screen === screen) refresh(); });
   return {
@@ -329,46 +326,46 @@ const DO = {
   async reconnect() { toast('Reconnecting…', 'info'); await post('/api/reconnect'); toast('Connected to UniFi', 'ok'); },
   async restart() { toast('Restarting HomeKit…', 'info'); await post('/api/homekit/restart'); toast('HomeKit is back', 'ok'); },
 };
-const act = (k, from) => { haptic(); DO[k](from).catch(sorry); };
+const act = (k, from) => { DO[k](from).catch(sorry); };
 const goTo = (id) => { LG.switchTab('settings'); setTimeout(() => { const el = $i(id); el.scrollIntoView({ block: 'center', behavior: canAnimate() ? 'smooth' : 'auto' }); flashEl(el.querySelector('.card')); }, 240); };
 function runChecks() { LG.switchTab('debug'); if (S && !S.checks.running) DO.checks().catch(sorry); }
 function follow(go, from) { if (go === 'console') goTo('set-console'); else if (go === 'doorbell') goTo('set-doorbell'); else if (go === 'pair') DO.pair(from); else if (go === 'debug') runChecks(); else LG.switchTab('debug'); }
 
 document.addEventListener('click', (e) => {
   const hit = (s) => e.target.closest(s); let b;
-  if ((b = hit('[data-push]'))) { haptic(); LG.push(b.dataset.push, $i(`screen-${b.dataset.push}`).dataset.title, b); }
+  if ((b = hit('[data-push]'))) { LG.push(b.dataset.push, $i(`screen-${b.dataset.push}`).dataset.title, b); }
   else if (!S) { if (hit('.row') && !html.classList.contains('in-setup')) toast('Not connected to the server yet', 'warn'); }
   else if ((b = hit('[data-check]'))) openCheck(b.dataset.check, b);
   else if ((b = hit('[data-view]'))) openView(+b.dataset.view, b);
   else if ((b = hit('[data-cam]'))) openCam(b.dataset.cam, b);
   else if ((b = hit('[data-do]'))) act(b.dataset.do, b);
-  else if ((b = hit('[data-switch]'))) { haptic(); change(b.dataset.switch, !setting(b.dataset.switch)); }
+  else if ((b = hit('[data-switch]'))) { change(b.dataset.switch, !setting(b.dataset.switch)); }
 });
-$i('notice-btn').addEventListener('click', (e) => { haptic(); follow(e.currentTarget.dataset.go, $i('notice')); });
-$i('nav-status-pill').addEventListener('click', (e) => { haptic(); follow(S && up ? S.overall.go : '', e.currentTarget); });
-$i('hdr-checks').addEventListener('click', () => { haptic(); runChecks(); });
+$i('notice-btn').addEventListener('click', (e) => { follow(e.currentTarget.dataset.go, $i('notice')); });
+$i('nav-status-pill').addEventListener('click', (e) => { follow(S && up ? S.overall.go : '', e.currentTarget); });
+$i('hdr-checks').addEventListener('click', () => { runChecks(); });
 $i('checks-run').addEventListener('click', () => { if (S && !S.checks.running) act('checks'); });
 $i('go-pair').addEventListener('click', (e) => { if (S) act('pair', e.currentTarget); });
-$i('go-log').addEventListener('click', (e) => { if (!S) return; haptic(); LG.push('log', 'Log', e.currentTarget); renderLog(); });
-$i('ck-run').addEventListener('click', () => { haptic(); post(PATHS.checks, { only: ckOpen }).catch(sorry); });
-$i('pair-copy').addEventListener('click', async () => { haptic(); toast(await copyText(code) ? 'Code copied' : 'Couldn’t copy', 'ok'); });
+$i('go-log').addEventListener('click', (e) => { if (!S) return; LG.push('log', 'Log', e.currentTarget); renderLog(); });
+$i('ck-run').addEventListener('click', () => { post(PATHS.checks, { only: ckOpen }).catch(sorry); });
+$i('pair-copy').addEventListener('click', async () => { toast(await copyText(code) ? 'Code copied' : 'Couldn’t copy', 'ok'); });
 $i('pair-reset').addEventListener('click', (e) => confirmTap(e.currentTarget, 'Tap Again to Forget All', async () => { try { await post('/api/homekit/reset', pairCam ? { cam: pairCam } : {}); toast(pairCam ? 'Ready to be added again' : 'New setup code', 'ok'); renderPair(); } catch (err) { sorry(err); } }));
-$i('pair-skip').addEventListener('click', () => { haptic(); if (!tour) return; tour.skip.add(pairCam); nextPair(); });
-$i('cams-btn').addEventListener('click', () => { haptic(); if (!S) return; const a = toAdd(); if (!S.doorbell) goTo(S.console.hasKey ? 'set-doorbell' : 'set-console'); else if (a.length) openPair(a[0].id, $i('cams-notice'), a.length > 1); });
-$i('cam-home').addEventListener('click', () => { const c = camOf(camOpen); if (!c) return; haptic(); showCam(c.id, !camOn(c)); });
-$i('cam-pair').addEventListener('click', (e) => { haptic(); if (camOf(camOpen)) openPair(camOpen, e.currentTarget); });
+$i('pair-skip').addEventListener('click', () => { if (!tour) return; tour.skip.add(pairCam); nextPair(); });
+$i('cams-btn').addEventListener('click', () => { if (!S) return; const a = toAdd(); if (!S.doorbell) goTo(S.console.hasKey ? 'set-doorbell' : 'set-console'); else if (a.length) openPair(a[0].id, $i('cams-notice'), a.length > 1); });
+$i('cam-home').addEventListener('click', () => { const c = camOf(camOpen); if (!c) return; showCam(c.id, !camOn(c)); });
+$i('cam-pair').addEventListener('click', (e) => { if (camOf(camOpen)) openPair(camOpen, e.currentTarget); });
 $i('console-form').addEventListener('submit', async (e) => {
-  e.preventDefault(); haptic(); const h = $i('con-host').value.trim(), k = $i('con-key').value.trim(); $i('con-key').blur(); $i('con-host').blur();
+  e.preventDefault(); const h = $i('con-host').value.trim(), k = $i('con-key').value.trim(); $i('con-key').blur(); $i('con-host').blur();
   setText($i('con-go'), 'Wait…'); try { await post(PATHS.console, { host: h, key: k }); $i('con-key').value = ''; toast('Connected', 'ok'); } catch (err) { sorry(err); } setText($i('con-go'), 'Connect');
 });
-$i('name-form').addEventListener('submit', (e) => { e.preventDefault(); haptic(); const v = $i('hk-name').value.trim(); $i('hk-name').blur(); change('homekit.name', v).then(() => { if (setting('homekit.name') === v) toast('Saved', 'ok'); }); });
-$i('db-sel').addEventListener('change', async (e) => { haptic(); const id = e.target.value; e.target.blur(); try { await post(PATHS.doorbell, { id }); toast('Doorbell chosen', 'ok'); } catch (err) { sorry(err); } });
-$$('select[data-set]').forEach((s) => s.addEventListener('change', () => { haptic(); const v = s.value; s.blur(); change(s.dataset.set, v); }));
+$i('name-form').addEventListener('submit', (e) => { e.preventDefault(); const v = $i('hk-name').value.trim(); $i('hk-name').blur(); change('homekit.name', v).then(() => { if (setting('homekit.name') === v) toast('Saved', 'ok'); }); });
+$i('db-sel').addEventListener('change', async (e) => { const id = e.target.value; e.target.blur(); try { await post(PATHS.doorbell, { id }); toast('Doorbell chosen', 'ok'); } catch (err) { sorry(err); } });
+$$('select[data-set]').forEach((s) => s.addEventListener('change', () => { const v = s.value; s.blur(); change(s.dataset.set, v); }));
 $$('[data-seg]').forEach((el) => initSeg(el, el.querySelector('button').dataset.v, (v) => change(el.dataset.seg, v)));
 initSeg($i('log-seg'), 'log', (v) => { logV = v; $i('log-part').classList.toggle('hidden', v !== 'log'); $i('raw-part').classList.toggle('hidden', v !== 'raw'); if (S) renderLog(); });
 initSeg($i('seg-theme'), 'dark', setAppTheme); initSeg($i('seg-ctone'), 'dark', setTone);
-$i('log-warn').addEventListener('click', (e) => { haptic(); warnOnly = !warnOnly; e.currentTarget.classList.toggle('is-active', warnOnly); if (S) renderLog(); });
-$i('log-copy').addEventListener('click', async () => { haptic(); toast(await copyText(logs.map((x) => `${clock(x.at)} ${x.level.toUpperCase()} [${x.src}] ${x.msg}`).join('\n')) ? 'Log copied' : 'Couldn’t copy', 'ok'); });
+$i('log-warn').addEventListener('click', (e) => { warnOnly = !warnOnly; e.currentTarget.classList.toggle('is-active', warnOnly); if (S) renderLog(); });
+$i('log-copy').addEventListener('click', async () => { toast(await copyText(logs.map((x) => `${clock(x.at)} ${x.level.toUpperCase()} [${x.src}] ${x.msg}`).join('\n')) ? 'Log copied' : 'Couldn’t copy', 'ok'); });
 
 /* ------------------------------ start ------------------------------ */
 function render() { if (!S) return; if (LG.screen !== 'cam') Look.sync(); if (LG.screen !== 'home') Shot.sync(); renderHome(); renderCams(); renderDebug(); renderSettings(); }

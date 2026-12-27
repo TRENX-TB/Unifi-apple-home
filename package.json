@@ -1,6 +1,6 @@
 {
   "name": "doorbell-homekit",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "description": "Shows your UniFi Protect doorbell and your other UniFi cameras on Apple TV, iPhone and iPad through Apple Home, with a web page for the pictures and for finding faults",
   "private": true,
   "type": "module",
