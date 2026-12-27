@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <CommunityApplications>
-  <Profile>Hi, I'm TRENX-TB. I make small, self-hosted apps for the smart home and run them on my own Unraid server. No cloud, no accounts, and easy to use from a phone.</Profile>
+  <Profile>Hi, I'm TRENX-TB. I make small, self-hosted apps for things I use. No cloud, no accounts, and easy to use from a phone.</Profile>
   <Icon>https://raw.githubusercontent.com/TRENX-TB/Unifi-apple-home/main/public/icon-512.png</Icon>
   <WebPage>https://github.com/TRENX-TB</WebPage>
 </CommunityApplications>
