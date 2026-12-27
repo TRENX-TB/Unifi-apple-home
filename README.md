@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Your UniFi doorbell and cameras in Apple Home.</b><br>
-  Self-hosted in one small Docker container. Made for iPhone and iPad.
+  Self-hosted in one small Docker container.
 </p>
 
 <p align="center">
